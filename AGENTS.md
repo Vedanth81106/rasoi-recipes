@@ -2,20 +2,49 @@
 
 Guidance for contributors and coding agents working in this repository.
 
-## Project overview
+## Project context
 
-Rasoi is a single-module Android application written in Kotlin. It presents a
-bundled catalogue of regional Indian recipes and allows users to save complete
-recipe snapshots to a local Room database for offline viewing.
+Rasoi is a single-module Android application written in Kotlin. It ships a
+bundled catalogue of **14 hyper-regional Indian recipes** and lets users save
+complete recipe snapshots to a local Room database for offline viewing. There is
+no backend and recipe content never requires the network.
 
-- Language: Kotlin 2.0.21
+- Language: Kotlin 2.0.21, JDK 17
 - UI: Jetpack Compose with Material 3
 - Persistence: Room 2.6.1 (KSP)
-- Build: Gradle 8.9, Android Gradle Plugin 8.7.3, JDK 17
+- Navigation: Navigation Compose 2.8.5
+- Image loading: Coil 2.7.0 (YouTube thumbnails only)
+- Build: Gradle 8.9, Android Gradle Plugin 8.7.3
 - SDK: compile/target 35, minimum 24
 - Package: `com.example.rasoi`
 
 Read `README.md` for the user-facing description and build instructions.
+
+## Features
+
+- Home screen groups recipes by category (Dosas, Biryanis, Curries,
+  Flatbreads) with a hero card.
+- Detail screen shows region, description, prep/cook time, servings, spice
+  level, diet, ingredients, numbered steps, tips and an optional serving
+  suggestion.
+- Save/remove a recipe; a dedicated Saved Recipes screen ordered newest-first.
+- Optional YouTube tutorial: a real thumbnail and play overlay when an
+  eleven-character video ID is present, otherwise a branded gradient fallback
+  card; a blank URL renders `NO_TUTORIAL_TEXT`.
+
+## Catalogue
+
+The 14 bundled recipes, grouped by family:
+
+| Family | Recipes |
+|---|---|
+| Dosas (5) | Mysore Masala Dosa, Mulbagal Dosa, Davanagere Benne Dosa, Neer Dosa, Pesarattu |
+| Biryanis (3) | Hyderabadi Dum Biryani, Ambur Biryani, Thalassery Biryani |
+| Curries (3) | Kashmiri Rogan Josh, Chettinad Chicken, Goan Chicken Xacuti |
+| Flatbreads (3) | Makki di Roti, Kerala Parotta, Luchi |
+
+Each has a stable lowercase-hyphenated ID, a distinct region, a description and
+a complete ingredient and step list.
 
 ## Commands
 
@@ -68,12 +97,14 @@ The dependency direction is `ui -> repository -> {catalog, local}`.
 - `RecipeRepository` is the only data API used by the UI. `AppContainer`
   constructs `OfflineFirstRecipeRepository` with `SavedRecipeDao` and
   `BundledRecipeCatalog`.
+- The repository resolves a recipe from the saved snapshot first and falls back
+  to the bundled catalogue.
 - ViewModels expose `StateFlow` UI state and call the repository from
   `viewModelScope`.
 - Compose screens are stateless where practical; route composables obtain a
   ViewModel through the `factory` companion functions.
-- Navigation routes are declared in `ui/RasoiApp.kt`. Recipe IDs are URI-encoded
-  when building a route.
+- Navigation routes are declared in `ui/RasoiApp.kt` (`home`, `saved`,
+  `recipe/{recipeId}`). Recipe IDs are URI-encoded when building a route.
 
 ## Data and persistence rules
 
@@ -87,9 +118,9 @@ The dependency direction is `ui -> repository -> {catalog, local}`.
   existing snapshot rather than duplicating it.
 - Child tables use `ON DELETE CASCADE` and a unique `(recipeId, position)`
   index. Ingredient and step order is restored in `RecipeMappers.kt`.
-- `exportSchema = true`; Room writes versioned schemas to `app/schemas/`. When
-  changing entities, increment the database version and add a `Migration`.
-  Do not enable destructive fallback.
+- `exportSchema = true`; Room is configured to write versioned schemas to
+  `app/schemas/`. When changing entities, increment the database version and add
+  a `Migration`. Do not enable destructive fallback.
 - Enum values are stored by `name`. Unknown values fall back to a default in the
   mapper; preserve that behaviour.
 
@@ -146,6 +177,8 @@ The dependency direction is `ui -> repository -> {catalog, local}`.
 - Android Studio Ladybug or newer and Android SDK 35 are expected.
 - There are no image assets for dishes; the tutorial thumbnail and typography
   carry the visual hierarchy.
+- The interface is English-only. Dish names use their common Indian-English
+  spellings.
 
 ## Change checklist
 
