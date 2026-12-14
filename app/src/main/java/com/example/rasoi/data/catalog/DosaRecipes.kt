@@ -1,6 +1,7 @@
 package com.example.rasoi.data.catalog
 
 import com.example.rasoi.data.model.Diet
+import com.example.rasoi.data.model.MealTime
 import com.example.rasoi.data.model.Recipe
 import com.example.rasoi.data.model.RecipeCategory
 import com.example.rasoi.data.model.SpiceLevel
@@ -27,6 +28,8 @@ internal val dosaRecipes: List<Recipe> = listOf(
         spiceLevel = SpiceLevel.HOT,
         diet = Diet.VEGETARIAN,
         alsoKnownAs = listOf("Mysuru masala dose"),
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("mysore_masala_dosa"),
         ingredients = listOf(
             g(300.0, "idli rice or sona masoori rice"),
             g(75.0, "urad dal, split and skinned"),
@@ -113,6 +116,8 @@ internal val dosaRecipes: List<Recipe> = listOf(
         yieldDescription = "8 dosas",
         spiceLevel = SpiceLevel.MEDIUM,
         diet = Diet.VEGETARIAN,
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("mulbagal_dosa"),
         ingredients = listOf(
             g(250.0, "sona masoori rice"),
             g(75.0, "urad dal, split and skinned"),
@@ -177,6 +182,8 @@ internal val dosaRecipes: List<Recipe> = listOf(
         yieldDescription = "8 dosas",
         spiceLevel = SpiceLevel.MILD,
         diet = Diet.VEGETARIAN,
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("davanagere_benne_dosa"),
         ingredients = listOf(
             g(300.0, "sona masoori rice"),
             g(100.0, "urad dal, split and skinned"),
@@ -241,6 +248,8 @@ internal val dosaRecipes: List<Recipe> = listOf(
         yieldDescription = "12 dosas",
         spiceLevel = SpiceLevel.MILD,
         diet = Diet.VEGETARIAN,
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("neer_dosa"),
         ingredients = listOf(
             g(250.0, "raw rice, such as sona masoori"),
             ml(750.0, "water, plus extra to adjust"),
@@ -289,6 +298,8 @@ internal val dosaRecipes: List<Recipe> = listOf(
         spiceLevel = SpiceLevel.MEDIUM,
         diet = Diet.VEGETARIAN,
         alsoKnownAs = listOf("Pesarattu", "MLA pesarattu with upma"),
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("pesarattu"),
         ingredients = listOf(
             g(250.0, "whole green gram, skin on"),
             g(50.0, "rice"),

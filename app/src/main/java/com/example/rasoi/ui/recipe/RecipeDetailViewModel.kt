@@ -18,7 +18,9 @@ data class RecipeDetailUiState(
     val isLoading: Boolean = true,
     val recipe: Recipe? = null,
     val isSaved: Boolean = false,
+    val isCustom: Boolean = false,
     val isUpdatingSave: Boolean = false,
+    val isDeleted: Boolean = false,
     val errorMessage: String? = null,
 )
 
@@ -27,7 +29,9 @@ class RecipeDetailViewModel(
     private val recipeId: String,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(RecipeDetailUiState())
+    private val _uiState = MutableStateFlow(
+        RecipeDetailUiState(isCustom = !repository.isBundled(recipeId)),
+    )
     val uiState: StateFlow<RecipeDetailUiState> = _uiState.asStateFlow()
 
     init {
@@ -67,7 +71,7 @@ class RecipeDetailViewModel(
 
     fun toggleSave() {
         val recipe = _uiState.value.recipe ?: return
-        if (_uiState.value.isUpdatingSave) return
+        if (_uiState.value.isCustom || _uiState.value.isUpdatingSave) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isUpdatingSave = true) }
@@ -77,6 +81,25 @@ class RecipeDetailViewModel(
                     isUpdatingSave = false,
                     errorMessage = result.exceptionOrNull()?.let {
                         "Couldn't update your saved recipes. Please try again."
+                    },
+                )
+            }
+        }
+    }
+
+    fun deleteCustomRecipe() {
+        val recipe = _uiState.value.recipe ?: return
+        if (!_uiState.value.isCustom || _uiState.value.isUpdatingSave) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isUpdatingSave = true) }
+            val result = runCatching { repository.removeRecipe(recipe.id) }
+            _uiState.update {
+                it.copy(
+                    isUpdatingSave = false,
+                    isDeleted = result.isSuccess,
+                    errorMessage = result.exceptionOrNull()?.let {
+                        "Couldn't delete this recipe. Please try again."
                     },
                 )
             }

@@ -6,9 +6,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.Locale
 
 interface RecipeRepository {
     fun allRecipes(): List<Recipe>
+
+    /** Bundled catalogue plus any user-created recipes stored in Room. */
+    fun observeAllRecipes(): Flow<List<Recipe>>
+
+    fun isBundled(recipeId: String): Boolean
 
     /** Saved snapshot first, bundled catalogue as the fallback. */
     fun observeRecipe(recipeId: String): Flow<Recipe?>
@@ -23,6 +29,9 @@ interface RecipeRepository {
 
     /** Returns the new saved state: true when saved, false when removed. */
     suspend fun toggleSave(recipeId: String): Boolean
+
+    /** Persists a user-created recipe in Room and returns the saved copy with its assigned ID. */
+    suspend fun addCustomRecipe(recipe: Recipe): Recipe
 
     suspend fun removeRecipe(recipeId: String)
 }
@@ -40,6 +49,16 @@ class OfflineFirstRecipeRepository(
     private val writeMutex = Mutex()
 
     override fun allRecipes(): List<Recipe> = catalog.all()
+
+    override fun observeAllRecipes(): Flow<List<Recipe>> =
+        dao.observeSavedRecipes().map { records ->
+            val customRecipes = records
+                .map { it.toRecipe() }
+                .filter { catalog.find(it.id) == null }
+            customRecipes + catalog.all()
+        }
+
+    override fun isBundled(recipeId: String): Boolean = catalog.find(recipeId) != null
 
     override fun observeRecipe(recipeId: String): Flow<Recipe?> =
         dao.observeSavedRecipe(recipeId).map { saved ->
@@ -83,7 +102,32 @@ class OfflineFirstRecipeRepository(
         }
     }
 
+    override suspend fun addCustomRecipe(recipe: Recipe): Recipe = writeMutex.withLock {
+        val baseId = recipe.id.ifBlank { slugifyRecipeId(recipe.name) }
+        val uniqueId = generateUniqueId(baseId)
+        val normalized = recipe.copy(id = uniqueId)
+        dao.saveRecipe(normalized.toSavedRecord(now()))
+        normalized
+    }
+
     override suspend fun removeRecipe(recipeId: String) {
         writeMutex.withLock { dao.deleteRecipe(recipeId) }
     }
+
+    private suspend fun generateUniqueId(baseId: String): String {
+        val root = baseId.ifBlank { "custom-recipe" }
+        var candidate = root
+        var suffix = 2
+        while (catalog.find(candidate) != null || dao.getSavedRecipe(candidate) != null) {
+            candidate = "$root-$suffix"
+            suffix++
+        }
+        return candidate
+    }
 }
+
+internal fun slugifyRecipeId(name: String): String =
+    name.lowercase(Locale.ROOT)
+        .replace(Regex("[^a-z0-9]+"), "-")
+        .trim('-')
+        .ifBlank { "custom-recipe" }

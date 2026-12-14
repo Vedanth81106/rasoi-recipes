@@ -14,6 +14,13 @@ enum class RecipeCategory(val label: String) {
     FLATBREAD("Flatbreads"),
 }
 
+/** When during the day this dish is traditionally eaten. */
+enum class MealTime(val label: String) {
+    BREAKFAST("Breakfast"),
+    LUNCH("Lunch"),
+    DINNER("Dinner"),
+}
+
 enum class SpiceLevel(val label: String) {
     MILD("Mild"),
     MEDIUM("Medium"),
@@ -87,6 +94,13 @@ data class Recipe(
     val youtubeUrl: String? = null,
     val alsoKnownAs: List<String> = emptyList(),
     val servingSuggestion: String? = null,
+    /** When this dish is traditionally eaten. */
+    val mealTime: MealTime = MealTime.BREAKFAST,
+    /**
+     * A publicly accessible image URL for this dish (Wikimedia Commons or similar).
+     * Null means no image is available; the UI should show a placeholder.
+     */
+    val imageUrl: String? = null,
 ) {
     val totalTimeMinutes: Int get() = prepTimeMinutes + cookTimeMinutes
     val hasTutorial: Boolean get() = !youtubeUrl.isNullOrBlank()

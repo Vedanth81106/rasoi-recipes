@@ -1,6 +1,7 @@
 package com.example.rasoi.data.catalog
 
 import com.example.rasoi.data.model.Diet
+import com.example.rasoi.data.model.MealTime
 import com.example.rasoi.data.model.Recipe
 import com.example.rasoi.data.model.RecipeCategory
 import com.example.rasoi.data.model.SpiceLevel
@@ -21,6 +22,8 @@ internal val biryaniRecipes: List<Recipe> = listOf(
         yieldDescription = "6 generous plates",
         spiceLevel = SpiceLevel.HOT,
         diet = Diet.NON_VEGETARIAN,
+        mealTime = MealTime.DINNER,
+        imageUrl = bundledDrawableUri("hyderabadi_dum_biryani"),
         ingredients = listOf(
             g(750.0, "mutton, bone-in, cut into 4 cm pieces"),
             g(500.0, "aged basmati rice"),
@@ -100,6 +103,8 @@ internal val biryaniRecipes: List<Recipe> = listOf(
         spiceLevel = SpiceLevel.MEDIUM,
         diet = Diet.NON_VEGETARIAN,
         alsoKnownAs = listOf("Ambur star biryani"),
+        mealTime = MealTime.LUNCH,
+        imageUrl = bundledDrawableUri("ambur_biryani"),
         ingredients = listOf(
             g(500.0, "seeraga samba rice"),
             g(750.0, "chicken, bone-in, cut into 6 pieces"),
@@ -172,6 +177,8 @@ internal val biryaniRecipes: List<Recipe> = listOf(
         spiceLevel = SpiceLevel.MEDIUM,
         diet = Diet.NON_VEGETARIAN,
         alsoKnownAs = listOf("Thalassery biriyani", "Malabar biryani"),
+        mealTime = MealTime.LUNCH,
+        imageUrl = bundledDrawableUri("thalassery_biryani"),
         ingredients = listOf(
             g(500.0, "jeerakasala or khaima rice"),
             g(1000.0, "chicken, bone-in, cut into 8 pieces"),

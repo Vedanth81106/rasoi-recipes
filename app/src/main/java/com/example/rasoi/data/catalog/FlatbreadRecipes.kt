@@ -1,6 +1,7 @@
 package com.example.rasoi.data.catalog
 
 import com.example.rasoi.data.model.Diet
+import com.example.rasoi.data.model.MealTime
 import com.example.rasoi.data.model.Recipe
 import com.example.rasoi.data.model.RecipeCategory
 import com.example.rasoi.data.model.SpiceLevel
@@ -20,6 +21,8 @@ internal val flatbreadRecipes: List<Recipe> = listOf(
         yieldDescription = "8 rotis",
         spiceLevel = SpiceLevel.MILD,
         diet = Diet.VEGETARIAN,
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("makki_di_roti"),
         ingredients = listOf(
             g(250.0, "maize flour (makki atta)"),
             tbsp(2.0, "whole wheat flour, for binding"),
@@ -69,6 +72,8 @@ internal val flatbreadRecipes: List<Recipe> = listOf(
         spiceLevel = SpiceLevel.MILD,
         diet = Diet.VEGETARIAN,
         alsoKnownAs = listOf("Kerala paratha", "Bevu parotta"),
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("kerala_parotta"),
         ingredients = listOf(
             g(300.0, "maida (refined flour)"),
             tsp(1.0, "salt"),
@@ -122,6 +127,8 @@ internal val flatbreadRecipes: List<Recipe> = listOf(
         yieldDescription = "10 luchis",
         spiceLevel = SpiceLevel.MILD,
         diet = Diet.VEGETARIAN,
+        mealTime = MealTime.BREAKFAST,
+        imageUrl = bundledDrawableUri("luchi"),
         ingredients = listOf(
             g(250.0, "maida (refined flour)"),
             tsp(0.5, "salt"),

@@ -31,6 +31,8 @@ data class SavedRecipeEntity(
     val youtubeUrl: String?,
     /** Sort key for the Saved screen, newest first. */
     val savedAtEpochMillis: Long,
+    val mealTime: String,
+    val imageUrl: String?,
 )
 
 @Entity(

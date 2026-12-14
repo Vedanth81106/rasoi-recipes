@@ -29,3 +29,6 @@ internal fun bunch(quantity: Double, item: String, note: String? = null) =
     Ingredient(quantity, MeasureUnit.BUNCH, item, note)
 
 internal fun step(instruction: String, tip: String? = null) = RecipeStep(instruction, tip)
+
+internal fun bundledDrawableUri(name: String): String =
+    "android.resource://com.example.rasoi/drawable/$name"

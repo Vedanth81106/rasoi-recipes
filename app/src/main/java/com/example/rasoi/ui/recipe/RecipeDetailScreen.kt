@@ -26,8 +26,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.VideocamOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,11 +40,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
@@ -50,9 +54,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -87,6 +94,12 @@ fun RecipeDetailRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    LaunchedEffect(state.isDeleted) {
+        if (state.isDeleted) {
+            onBack()
+        }
+    }
+
     LaunchedEffect(state.errorMessage) {
         val message = state.errorMessage
         if (message != null) {
@@ -100,6 +113,7 @@ fun RecipeDetailRoute(
         snackbarHostState = snackbarHostState,
         onBack = onBack,
         onToggleSave = viewModel::toggleSave,
+        onDeleteCustomRecipe = viewModel::deleteCustomRecipe,
         onWatchTutorial = onWatchTutorial,
         modifier = modifier,
     )
@@ -112,9 +126,37 @@ fun RecipeDetailScreen(
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onToggleSave: () -> Unit,
+    onDeleteCustomRecipe: () -> Unit,
     onWatchTutorial: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete custom recipe?") },
+            text = {
+                Text("This will permanently remove \"${state.recipe?.name}\" from this device.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        onDeleteCustomRecipe()
+                    },
+                ) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -127,6 +169,16 @@ fun RecipeDetailScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
                         )
+                    }
+                },
+                actions = {
+                    if (state.isCustom && state.recipe != null) {
+                        IconButton(onClick = { showDeleteDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = "Delete custom recipe",
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -147,8 +199,10 @@ fun RecipeDetailScreen(
             else -> RecipeContent(
                 recipe = state.recipe,
                 isSaved = state.isSaved,
+                isCustom = state.isCustom,
                 isUpdatingSave = state.isUpdatingSave,
                 onToggleSave = onToggleSave,
+                onRequestDelete = { showDeleteDialog = true },
                 onWatchTutorial = onWatchTutorial,
                 modifier = Modifier.padding(innerPadding),
             )
@@ -160,8 +214,10 @@ fun RecipeDetailScreen(
 private fun RecipeContent(
     recipe: Recipe,
     isSaved: Boolean,
+    isCustom: Boolean,
     isUpdatingSave: Boolean,
     onToggleSave: () -> Unit,
+    onRequestDelete: () -> Unit,
     onWatchTutorial: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -176,8 +232,10 @@ private fun RecipeContent(
             RecipeHeader(
                 recipe = recipe,
                 isSaved = isSaved,
+                isCustom = isCustom,
                 isUpdatingSave = isUpdatingSave,
                 onToggleSave = onToggleSave,
+                onRequestDelete = onRequestDelete,
             )
         }
         item(key = "timing") { TimingCard(recipe) }
@@ -208,8 +266,10 @@ private fun RecipeContent(
 private fun RecipeHeader(
     recipe: Recipe,
     isSaved: Boolean,
+    isCustom: Boolean,
     isUpdatingSave: Boolean,
     onToggleSave: () -> Unit,
+    onRequestDelete: () -> Unit,
 ) {
     val spiceContainer = if (recipe.spiceLevel == SpiceLevel.HOT) {
         MaterialTheme.colorScheme.errorContainer
@@ -227,6 +287,18 @@ private fun RecipeHeader(
             .fillMaxWidth()
             .padding(start = 20.dp, end = 20.dp, top = 4.dp),
     ) {
+        if (!recipe.imageUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = recipe.imageUrl,
+                contentDescription = recipe.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 10f)
+                    .clip(RoundedCornerShape(18.dp)),
+            )
+            Spacer(Modifier.height(14.dp))
+        }
         Text(
             text = recipe.name,
             style = MaterialTheme.typography.headlineMedium,
@@ -268,10 +340,11 @@ private fun RecipeHeader(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             InfoPill(
-                text = recipe.category.label,
+                text = recipe.mealTime.label,
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
             )
+            InfoPill(text = recipe.category.label)
             InfoPill(text = recipe.diet.label)
             InfoPill(
                 text = "${recipe.spiceLevel.label} spice",
@@ -280,11 +353,33 @@ private fun RecipeHeader(
             )
         }
         Spacer(Modifier.height(16.dp))
-        SaveButton(
-            isSaved = isSaved,
-            isUpdatingSave = isUpdatingSave,
-            onToggleSave = onToggleSave,
-        )
+        if (isCustom) {
+            OutlinedButton(
+                onClick = onRequestDelete,
+                enabled = !isUpdatingSave,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Delete,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = "Delete your custom recipe",
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        } else {
+            SaveButton(
+                isSaved = isSaved,
+                isUpdatingSave = isUpdatingSave,
+                onToggleSave = onToggleSave,
+            )
+        }
     }
 }
 

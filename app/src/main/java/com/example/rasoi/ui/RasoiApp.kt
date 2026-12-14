@@ -12,13 +12,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.rasoi.data.repository.RecipeRepository
-import com.example.rasoi.ui.home.HomeScreen
+import com.example.rasoi.ui.add.AddRecipeRoute
+import com.example.rasoi.ui.home.HomeRoute
 import com.example.rasoi.ui.recipe.RecipeDetailRoute
 import com.example.rasoi.ui.saved.SavedRecipesRoute
 
 object Routes {
     const val HOME = "home"
     const val SAVED = "saved"
+    const val ADD_RECIPE = "add-recipe"
     const val RECIPE = "recipe/{recipeId}"
 
     fun recipe(recipeId: String): String = "recipe/${Uri.encode(recipeId)}"
@@ -35,10 +37,23 @@ fun RasoiApp(repository: RecipeRepository, modifier: Modifier = Modifier) {
         modifier = modifier,
     ) {
         composable(Routes.HOME) {
-            HomeScreen(
-                recipes = repository.allRecipes(),
+            HomeRoute(
+                repository = repository,
                 onRecipeClick = { recipe -> navController.navigate(Routes.recipe(recipe.id)) },
                 onSavedClick = { navController.navigate(Routes.SAVED) },
+                onAddRecipeClick = { navController.navigate(Routes.ADD_RECIPE) },
+            )
+        }
+
+        composable(Routes.ADD_RECIPE) {
+            AddRecipeRoute(
+                repository = repository,
+                onBack = { navController.popBackStack() },
+                onRecipeSaved = { recipeId ->
+                    navController.navigate(Routes.recipe(recipeId)) {
+                        popUpTo(Routes.ADD_RECIPE) { inclusive = true }
+                    }
+                },
             )
         }
 

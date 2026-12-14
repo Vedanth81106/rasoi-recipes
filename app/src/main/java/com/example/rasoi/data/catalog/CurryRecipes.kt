@@ -1,6 +1,7 @@
 package com.example.rasoi.data.catalog
 
 import com.example.rasoi.data.model.Diet
+import com.example.rasoi.data.model.MealTime
 import com.example.rasoi.data.model.Recipe
 import com.example.rasoi.data.model.RecipeCategory
 import com.example.rasoi.data.model.SpiceLevel
@@ -20,6 +21,8 @@ internal val curryRecipes: List<Recipe> = listOf(
         servings = 4,
         spiceLevel = SpiceLevel.HOT,
         diet = Diet.NON_VEGETARIAN,
+        mealTime = MealTime.DINNER,
+        imageUrl = bundledDrawableUri("kashmiri_rogan_josh"),
         ingredients = listOf(
             g(750.0, "mutton shoulder, bone-in, cut into 4 cm pieces"),
             g(150.0, "curd, whisked"),
@@ -84,6 +87,8 @@ internal val curryRecipes: List<Recipe> = listOf(
         servings = 4,
         spiceLevel = SpiceLevel.HOT,
         diet = Diet.NON_VEGETARIAN,
+        mealTime = MealTime.LUNCH,
+        imageUrl = bundledDrawableUri("chettinad_chicken"),
         ingredients = listOf(
             g(750.0, "chicken, bone-in, cut into 8 pieces"),
             tbsp(3.0, "sesame oil"),
@@ -156,6 +161,8 @@ internal val curryRecipes: List<Recipe> = listOf(
         spiceLevel = SpiceLevel.MEDIUM,
         diet = Diet.NON_VEGETARIAN,
         alsoKnownAs = listOf("Xacuti de galinha"),
+        mealTime = MealTime.LUNCH,
+        imageUrl = bundledDrawableUri("goan_xacuti"),
         ingredients = listOf(
             g(500.0, "chicken, bone-in, or large prawns"),
             g(200.0, "fresh coconut, grated"),

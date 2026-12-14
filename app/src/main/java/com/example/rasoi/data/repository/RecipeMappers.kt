@@ -6,6 +6,7 @@ import com.example.rasoi.data.local.SavedRecipeWithDetails
 import com.example.rasoi.data.local.SavedStepEntity
 import com.example.rasoi.data.model.Diet
 import com.example.rasoi.data.model.Ingredient
+import com.example.rasoi.data.model.MealTime
 import com.example.rasoi.data.model.MeasureUnit
 import com.example.rasoi.data.model.Recipe
 import com.example.rasoi.data.model.RecipeCategory
@@ -33,6 +34,8 @@ fun Recipe.toSavedRecord(savedAtEpochMillis: Long): SavedRecipeWithDetails =
             servingSuggestion = servingSuggestion,
             youtubeUrl = youtubeUrl,
             savedAtEpochMillis = savedAtEpochMillis,
+            mealTime = mealTime.name,
+            imageUrl = imageUrl,
         ),
         ingredients = ingredients.mapIndexed { index, ingredient ->
             SavedIngredientEntity(
@@ -75,6 +78,8 @@ fun SavedRecipeWithDetails.toRecipe(): Recipe = Recipe(
     youtubeUrl = recipe.youtubeUrl,
     alsoKnownAs = recipe.alsoKnownAs.decodeList(),
     servingSuggestion = recipe.servingSuggestion,
+    mealTime = recipe.mealTime.toEnumOrDefault(MealTime.BREAKFAST),
+    imageUrl = recipe.imageUrl,
 )
 
 private inline fun <reified T : Enum<T>> String.toEnumOrDefault(default: T): T =

@@ -2,9 +2,11 @@ package com.example.rasoi.data
 
 import com.example.rasoi.data.catalog.SampleRecipes
 import com.example.rasoi.data.model.Ingredient
+import com.example.rasoi.data.model.MealTime
 import com.example.rasoi.data.model.MeasureUnit
 import com.example.rasoi.data.model.RecipeCategory
 import com.example.rasoi.data.model.formatDuration
+import com.example.rasoi.data.repository.slugifyRecipeId
 import com.example.rasoi.util.YoutubeUrls
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -31,6 +33,12 @@ class SampleDataTest {
             assertTrue("${recipe.id} has no region", recipe.region.isNotBlank())
             assertTrue("${recipe.id} has no description", recipe.description.isNotBlank())
         }
+    }
+
+    @Test
+    fun `catalogue covers breakfast, lunch and dinner`() {
+        val mealTimes = SampleRecipes.all.map { it.mealTime }.toSet()
+        assertEquals(MealTime.entries.toSet(), mealTimes)
     }
 
     @Test
@@ -61,5 +69,12 @@ class SampleDataTest {
         assertNull(YoutubeUrls.videoId("https://www.youtube.com/results?search_query=dosa"))
         assertNull(YoutubeUrls.videoId(null))
         assertNotNull(YoutubeUrls.thumbnailUrl("dQw4w9WgXcQ"))
+    }
+
+    @Test
+    fun `custom recipe names slugify into stable ids`() {
+        assertEquals("kanda-poha", slugifyRecipeId("Kanda Poha"))
+        assertEquals("grandma-s-dal-tadka", slugifyRecipeId("  Grandma's Dal Tadka!! "))
+        assertEquals("custom-recipe", slugifyRecipeId("   "))
     }
 }
